@@ -6,7 +6,8 @@ import stan
 import matplotlib.pyplot as plt
 import seaborn as sns
 import sys
-sys.path.append('/mrhome/amingk/Documents/7TPD/ActStimRL')
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[2]))  # repo root
 from utils import *
 import os
 
@@ -32,7 +33,7 @@ if not os.path.isdir(f'{maindir}/'):
 #Fitting data to model and then save as pickle file in the subject directory
 if modelFit == True:     
     # Loading the RL Stan Model
-    file_name = f'/mrhome/amingk/Documents/7TPD/ActStimRL/stan_models/{model_calss}/{model_full_name}.stan' 
+    file_name = f'{STAN_DIR}/{model_calss}/{model_full_name}.stan' 
     file_read = open(file_name, 'r')
     stan_model = file_read.read()
     # reading datastan for each model

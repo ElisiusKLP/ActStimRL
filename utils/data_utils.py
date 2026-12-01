@@ -189,8 +189,8 @@ def build_behavior_dataframe(
 
 def calRelevantAndIrrelevantHighRewardOptionTrial(
         readBehFile= config.PROJECT_NoNAN_BEH_ALL_FILE,
-        save_file_all = config.PROJECT_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_ALL_FILE,
-        save_file_groupby = config.PROJECT_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE,
+        save_file_all = config.SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_ALL_FILE,
+        save_file_groupby = config.SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE,
     ):
     """
     calcaulte choice behavior related to high-reward option in irelevant and irrelevant value condition

@@ -62,7 +62,9 @@ transformed parameters {
     real EV_pull_yell=0;    // Weighting between pull action and yellow learning
     real EV_pull_blue=0;    // Weighting between pull action and blue learning
     vector[N] EV_diff = rep_vector(0, N);  // Expected value difference for each trial
-   
+    vector[N] RPE_action;   // Signed RPE of the chosen action (push/pull), before the update, saved for each trial
+    vector[N] RPE_color;    // Signed RPE of the chosen color (yellow/blue), before the update, saved for each trial
+
     /* Transfer individual parameters (constrained) */
     array[nParts, n_conds_alpha_pos, n_medSess_alpha_pos] real<lower=0, upper=1> transfer_alpha_pos;
     array[nParts, n_conds_alpha_neg, n_medSess_alpha_neg] real<lower=0, upper=1> transfer_alpha_neg;
@@ -114,28 +116,32 @@ transformed parameters {
 
         // RL update: Action value learning
         if (pushed[n] == 1) {                  // pushed
-            if ((rewarded[n] - p_push) >= 0)  // positive RPE
-                p_push = p_push + transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * (rewarded[n] - p_push);
-            else                               // positive RPE
-                p_push = p_push + transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * (rewarded[n] - p_push);
-        } else {                               // puslled
-            if ((rewarded[n] + p_push - 1) >= 0)
-                p_push = p_push - transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * (rewarded[n] + p_push - 1);
+            RPE_action[n] = rewarded[n] - p_push;
+            if (RPE_action[n] >= 0)            // positive RPE
+                p_push = p_push + transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * RPE_action[n];
+            else                               // Negative RPE
+                p_push = p_push + transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * RPE_action[n];
+        } else {                               // pulled
+            RPE_action[n] = rewarded[n] + p_push - 1;
+            if (RPE_action[n] >= 0)
+                p_push = p_push - transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * RPE_action[n];
             else
-                p_push = p_push - transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * (rewarded[n] + p_push - 1);
-        }   
+                p_push = p_push - transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * RPE_action[n];
+        }
 
         // RL update: Color value learning
         if (yellowChosen[n] == 1) {            // yellow is chosen
-            if ((rewarded[n] - p_yell) >= 0)  // positive RPE
-                p_yell = p_yell + transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * (rewarded[n] - p_yell);
-            else                              // Negative RPE
-                p_yell = p_yell + transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * (rewarded[n] - p_yell);
-        } else {                              // blue is chosen
-            if ((rewarded[n] + p_yell - 1) >= 0)
-                p_yell = p_yell - transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * (rewarded[n] + p_yell - 1);
+            RPE_color[n] = rewarded[n] - p_yell;
+            if (RPE_color[n] >= 0)             // positive RPE
+                p_yell = p_yell + transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * RPE_color[n];
+            else                               // Negative RPE
+                p_yell = p_yell + transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * RPE_color[n];
+        } else {                               // blue is chosen
+            RPE_color[n] = rewarded[n] + p_yell - 1;
+            if (RPE_color[n] >= 0)
+                p_yell = p_yell - transfer_alpha_pos[participant[n], cond_alpha_pos[n], medSess_alpha_pos[n]] * RPE_color[n];
             else
-                p_yell = p_yell - transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * (rewarded[n] + p_yell - 1);
+                p_yell = p_yell - transfer_alpha_neg[participant[n], cond_alpha_neg[n], medSess_alpha_neg[n]] * RPE_color[n];
         }
     }   
 }
@@ -163,11 +169,9 @@ model {
     for (n in 1:N)
         pushed[n] ~ bernoulli_logit(EV_diff[n]);
 }
-generated quantities { 
-    vector[N] log_lik;  
+generated quantities {
+    vector[N] log_lik;
     /*  RL Log density likelihood */
     for (n in 1:N)
         log_lik[n] = bernoulli_logit_lpmf(pushed[n] | EV_diff[n]);
-
-
 }

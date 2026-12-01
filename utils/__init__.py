@@ -2,7 +2,12 @@
 A collection of utility functions for plotting, simulation ans other supporting madules.
 """ 
 
-from .config import (PROJECT_DATA_DIR, 
+from .config import (REPO_DIR, RESULTS_DIR,
+                     SCRATCH_CLIN_EVAL_PARAM_FILE,
+                     SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_ALL_FILE,
+                     SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE,
+                     SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE_MODEL_PARAMETER,
+                     PROJECT_DATA_DIR, 
                      PROJECT_BEH_ALL_DATA_DIR, 
                      FIGURES_DIR,  OUTPUT_CSV_DIR, 
                      PROJECT_REDCAP_DIR, PROJECT_CLIN_EVAL_DIR,
@@ -62,7 +67,13 @@ from .model_utils import (dataStanActClr,
 from .random import (simStrategyBehavior)
  
 
-__all__ = ['PROJECT_DATA_DIR', 
+__all__ = ['REPO_DIR',
+           'SCRATCH_CLIN_EVAL_PARAM_FILE',
+           'SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_ALL_FILE',
+           'SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE',
+           'SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE_MODEL_PARAMETER',
+           'RESULTS_DIR',
+           'PROJECT_DATA_DIR', 
            'PROJECT_BEH_ALL_DATA_DIR', 
            'FIGURES_DIR',
            'OUTPUT_CSV_DIR', 

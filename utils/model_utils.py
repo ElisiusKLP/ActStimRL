@@ -1059,7 +1059,7 @@ def combine_parameter_highRewardChoice(main_indv_model_dir: str, param: str, mod
     )
 
     # save behavioral data fwith relevant and irrelevant high reward options and summary of model parameter weights
-    df_merged.to_csv(f"{PROJECT_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE_MODEL_PARAMETER}",index=False)
+    df_merged.to_csv(f"{SCRATCH_NoNAN_BEH_REL_IRREL_HIGH_REWARD_OPTION_GROUPBY_ALL_FILE_MODEL_PARAMETER}",index=False)
  
 # invery logit
 def inv_logit(p):

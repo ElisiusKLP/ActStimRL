@@ -5,7 +5,8 @@ import stan
 import matplotlib.pyplot as plt
 import seaborn as sns
 import sys
-sys.path.append('/mrhome/amingk/Documents/7TPD/ActStimRL')
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[2]))  # repo root
 import arviz as az
 from scipy import stats
 from utils import *

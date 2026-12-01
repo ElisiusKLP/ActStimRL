@@ -6,10 +6,12 @@ import stan
 import matplotlib.pyplot as plt
 import seaborn as sns
 import sys
-sys.path.append('/mrhome/amingk/Documents/7TPD/ActStimRL')
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[2]))  # repo root
 from utils import *
 import os
 
+# >> CONFIGS <<
 # group, PD, HC                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 partcipant_group = 'HC' 
 # full model name
@@ -20,7 +22,7 @@ modelFit = True
 # The adrees name of pickle file
 maindir_scratch =f'{SCRATCH_INDV_MODEL_DIR}/{model_name}/{partcipant_group}/'
 maindir_project =f'{PROJECT_INDV_MODEL_DIR}/{model_name}/{partcipant_group}/'
-pickelDir = f'{maindir_project}/{model_name}_{partcipant_group}.pkl'
+pickelDir = f'{maindir_scratch}/{model_name}_{partcipant_group}.pkl'
 print(pickelDir)
 # Check out if it does not exist
 if not os.path.isdir(f'{maindir_scratch}/'):
@@ -29,7 +31,7 @@ if not os.path.isdir(f'{maindir_scratch}/'):
 #Fitting data to model and then save as pickle file in the subject directory
 if modelFit == True:     
     # Loading the RL Stan Model
-    file_name = f'/mrhome/amingk/Documents/7TPD/ActStimRL/stan_models/indv_RL_cond_medSess.stan' 
+    file_name = f'{STAN_DIR}/indv_RL_cond_medSess.stan'
     file_read = open(file_name, 'r')
     stan_model = file_read.read()
     # Building Stan Model realted to our proposed model

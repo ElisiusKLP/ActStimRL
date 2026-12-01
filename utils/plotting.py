@@ -8,7 +8,8 @@ import glob
 import os
 from scipy.io import loadmat
 import sys
-sys.path.append('/mrhome/amingk/Documents/7TPD/ActStimRL')
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # repo root
 from utils import *
 from utils.model_utils import participant_list, MAP_last_axis
 
