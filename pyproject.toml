@@ -1,0 +1,28 @@
+[project]
+name = "actstimrl"
+version = "0.1.0"
+description = "Reinforcement learning models of action- and color-reward learning in Parkinson's disease"
+readme = "README.md"
+# PyStan 3 / httpstan only ship wheels for Linux and macOS, for a limited range of Python versions
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "pystan>=3.10",        # `import stan` (PyStan 3)
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+    "seaborn",
+    "arviz",
+    "statsmodels",
+    "nest-asyncio",        # needed to run PyStan 3 inside Jupyter
+    "openpyxl",            # pandas.read_excel on .xlsx (clinical notebooks)
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel",           # run the notebooks with this environment
+]
+
+[tool.uv]
+# This repo is a collection of scripts/notebooks, not an installable package
+package = false

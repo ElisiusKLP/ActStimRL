@@ -9,3 +9,6 @@ old_behavior
 */others
 */old_random
 retired_code
+
+# Python virtual environment (uv)
+.venv/
