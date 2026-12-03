@@ -13,7 +13,7 @@ import os
 
 # >> CONFIGS <<
 # group, PD, HC                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
-partcipant_group = 'HC' 
+partcipant_group = 'HC'
 # full model name
 model_name = 'model1'
 
@@ -35,8 +35,15 @@ if modelFit == True:
     file_read = open(file_name, 'r')
     stan_model = file_read.read()
     # Building Stan Model realted to our proposed model
-    posterior = stan.build(stan_model, data = dataStanActClr(readBehFile=PROJECT_NoNAN_BEH_ALL_FILE, group=partcipant_group,
-                                                             table='tabel3', model=model_name))
+    posterior = stan.build(
+        stan_model, 
+        data = dataStanActClr(
+            readBehFile=PROJECT_NoNAN_BEH_ALL_FILE, 
+            group=partcipant_group,
+            table='tabel3', 
+            model=model_name),
+        random_seed=STAN_SEED
+    )
     # Start for taking samples from parameters in the Stan Model
     fit = posterior.sample(num_chains=N_CHAIN, num_samples=N_SAMPLES, num_warmup=N_WARMUP)
     # Save Model Fit

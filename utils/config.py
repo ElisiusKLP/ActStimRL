@@ -62,6 +62,8 @@ N_CHAIN = 8
 N_SAMPLES=3000
 # number of warp up samples
 N_WARMUP = 1000
+# set seed for reproducibility
+STAN_SEED = 983
 
 
 ########### List of Participants
