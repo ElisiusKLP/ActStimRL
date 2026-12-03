@@ -6,7 +6,7 @@ readme = "README.md"
 # PyStan 3 / httpstan only ship wheels for Linux and macOS, for a limited range of Python versions
 requires-python = ">=3.10,<3.13"
 dependencies = [
-    "pystan>=3.10",        # `import stan` (PyStan 3)
+    "pystan>=3.10", # `import stan` (PyStan 3)
     "numpy",
     "pandas",
     "scipy",
@@ -14,8 +14,9 @@ dependencies = [
     "seaborn",
     "arviz",
     "statsmodels",
-    "nest-asyncio",        # needed to run PyStan 3 inside Jupyter
-    "openpyxl",            # pandas.read_excel on .xlsx (clinical notebooks)
+    "nest-asyncio", # needed to run PyStan 3 inside Jupyter
+    "openpyxl", # pandas.read_excel on .xlsx (clinical notebooks)
+    "marimo>=0.25.2",
 ]
 
 [dependency-groups]
