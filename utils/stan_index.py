@@ -15,11 +15,12 @@ Caveat: rebuilding after the fit is only valid if the behavioral CSV has not
 changed since the fit. check_against_fit() tests N, nParts and the per-trial
 log likelihood against the fit.
 """
+import time
 import numpy as np
 import pandas as pd
 
 from .config import PROJECT_NoNAN_BEH_ALL_FILE
-from .model_utils import dataStanActClr
+from .model_utils import dataStanActClr, MAP_last_axis
 
 # Labels of the Stan session/medication index (medSess) per group
 MEDSESS_LABELS = {'HC': {1: 'Sess1', 2: 'Sess2'},
@@ -126,14 +127,40 @@ def check_against_fit(fit, trials: pd.DataFrame, n_draws: int = 50) -> None:
         raise ValueError("log_lik in the fit does not match the rebuilt trial order. "
                          "The behavioral CSV changed since the fit.")
 
+def _compute_MAP(draws, map_draws=2000, rng=None, verbose=False, label=''):
+    rng = np.random.default_rng() if rng is None else rng
+    draws = np.asarray(draws, dtype=float)
+    lead_shape, nDraws = draws.shape[:-1], draws.shape[-1]
+    flat = draws.reshape(-1, nDraws)
+    n_sub = min(map_draws, nDraws)
+
+    if verbose:
+        print(f"MAP {label}: start ({flat.shape[0]} cells x {n_sub} draws)", flush=True)
+
+    t0 = time.perf_counter()
+    idx = rng.choice(nDraws, n_sub, replace=False)
+    sub = flat[:, idx]
+    map_est = sub[:, 0].copy()
+    varies = np.ptp(sub, axis=-1) > 1e-12
+    if varies.any():
+        map_est[varies], _ = MAP_last_axis(sub[varies])
+
+    if verbose:
+        print(f"MAP {label}: done in {time.perf_counter() - t0:.2f}s", flush=True)
+    return map_est.reshape(lead_shape)
+
 
 def map_trial_outputs(fit, trials: pd.DataFrame,
-                      params=('RPE_action', 'RPE_color', 'EV_diff', 'log_lik')) -> pd.DataFrame:
+                      params=('RPE_action', 'RPE_color', 'EV_diff', 'log_lik'),
+                      add_map=True, map_draws=2000, seed=182,
+                      verbose=False) -> pd.DataFrame:
     """
-    Trial table plus posterior mean and SD of each trial-level output.
+    Trial table plus posterior mean, SD and (optionally) MAP of each trial-level output.
     Each param must have shape (N, nDraws) in the fit; missing ones are skipped.
     """
     out = trials.copy()
+    rng = np.random.default_rng(seed)
+
     for param in params:
         try:
             draws = np.asarray(fit[param])
@@ -142,35 +169,53 @@ def map_trial_outputs(fit, trials: pd.DataFrame,
             continue
         if draws.ndim != 2 or draws.shape[0] != out.shape[0]:
             raise ValueError(f"'{param}' has shape {draws.shape}, expected ({out.shape[0]}, nDraws).")
+
         out[f'{param}_mean'] = draws.mean(axis=-1)
         out[f'{param}_sd'] = draws.std(axis=-1)
+        if add_map:
+            out[f'{param}_map'] = _compute_MAP(draws, map_draws, rng, verbose, label=param)
+
     return out
 
 
 def map_indv_params(fit, participants: pd.DataFrame, group: str,
                     params=('transfer_alpha_pos', 'transfer_alpha_neg',
-                            'transfer_weight', 'transfer_sensitivity')) -> pd.DataFrame:
+                            'transfer_weight', 'transfer_sensitivity'),
+                    add_map=True, map_draws=2000, seed=182,
+                    verbose=False) -> pd.DataFrame:
     """
     Long table of individual parameters, shape (nParts, nConds, nMedSess, nDraws)
     in the fit, labelled by sub_ID, condition and session/medication.
     A dimension of size 1 means the parameter is shared across it.
+    Adds posterior mean, SD and (optionally) MAP per cell.
     """
     medSess = MEDSESS_LABELS[group]
+    sub_ids = participants.set_index('participant')['sub_ID']
+    rng = np.random.default_rng(seed)
+
     rows = []
     for param in params:
         draws = np.asarray(fit[param])
         nP, nC, nS, _ = draws.shape
+        means, sds = draws.mean(axis=-1), draws.std(axis=-1)
+        maps = (_compute_MAP(draws, map_draws, rng, verbose, label=param)
+                if add_map else None)
+
         for p in range(nP):
             for c in range(nC):
                 for s in range(nS):
-                    rows.append({
+                    row = {
                         'patient': group,
                         'participant': p + 1,
-                        'sub_ID': participants.loc[participants['participant'] == p + 1, 'sub_ID'].item(),
+                        'sub_ID': sub_ids.loc[p + 1],
                         'block': COND_LABELS[c + 1] if nC == 2 else 'ActStim',
                         'medSess_label': medSess[s + 1] if nS == 2 else '+'.join(medSess.values()),
                         'param': param,
-                        'mean': draws[p, c, s].mean(),
-                        'sd': draws[p, c, s].std(),
-                    })
+                        'mean': means[p, c, s],
+                        'sd': sds[p, c, s],
+                    }
+                    if add_map:
+                        row['map'] = maps[p, c, s]
+                    rows.append(row)
+
     return pd.DataFrame(rows)

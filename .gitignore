@@ -12,3 +12,9 @@ retired_code
 
 # Python virtual environment (uv)
 .venv/
+
+# marimp
+__marimo__/
+
+# dirs
+output/
