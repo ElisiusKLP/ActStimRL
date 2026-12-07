@@ -297,6 +297,74 @@ def dataStanActClr(readBehFile= PROJECT_NoNAN_BEH_ALL_FILE, group:str='PD',
         dataStan['n_conds_weight']=2;     
     return dataStan
 
+def data_map(stan_data: dict, readBehFile=PROJECT_NoNAN_BEH_ALL_FILE,
+             group: str = 'PD') -> pd.DataFrame:
+    """Return the trial rows used by Stan, labelled with source subject/trial IDs.
+
+    The saved Stan data contains numeric participant indices but not ``sub_ID``
+    or the original trial identifiers. Rebuild those labels from the behavioral
+    file and verify every trial-level Stan input before returning the table.
+    """
+    if group not in ('HC', 'PD'):
+        raise ValueError(f"Unknown group: {group}")
+
+    behAll = pd.read_csv(readBehFile)
+    trials = behAll.loc[behAll['patient'] == group].copy().reset_index(drop=False)
+    trials = trials.rename(columns={'index': 'behAll_row'})
+
+    sub_ids = trials['sub_ID'].unique()
+    id_map = dict(zip(sub_ids, np.arange(1, len(sub_ids) + 1)))
+    participant = trials['sub_ID'].map(id_map).to_numpy(dtype=int)
+    cond = trials['block'].map({'Act': 1, 'Stim': 2}).to_numpy(dtype=int)
+    if group == 'HC':
+        medSess = trials['session'].to_numpy(dtype=int)
+    else:
+        medSess = trials['group'].map({1: 1, 3: 2}).to_numpy(dtype=int)
+
+    if int(stan_data['N']) != len(trials):
+        raise ValueError(
+            f"Saved Stan data has N={stan_data['N']}, but the behavioral file has "
+            f"{len(trials)} rows for {group}."
+        )
+    if int(stan_data['nParts']) != len(sub_ids):
+        raise ValueError(
+            f"Saved Stan data has nParts={stan_data['nParts']}, but the behavioral "
+            f"file has {len(sub_ids)} participants for {group}."
+        )
+
+    expected_inputs = {
+        'pushed': trials['pushed'].to_numpy(dtype=int),
+        'yellowChosen': trials['yellowChosen'].to_numpy(dtype=int),
+        'leftChosen': trials['leftChosen'].to_numpy(dtype=int),
+        'winAmtPushable': trials['winAmtPushable'].to_numpy(),
+        'winAmtPullable': trials['winAmtPullable'].to_numpy(),
+        'winAmtYellow': trials['winAmtYellow'].to_numpy(),
+        'winAmtBlue': trials['winAmtBlue'].to_numpy(),
+        'winAmtLeft': trials['winAmtLeft'].to_numpy(),
+        'winAmtRight': trials['winAmtRight'].to_numpy(),
+        'rewarded': trials['correctChoice'].to_numpy(dtype=int),
+        'participant': participant,
+        'indicator': trials['indicator'].to_numpy(dtype=int),
+        'cond': cond,
+        'medSess': medSess,
+    }
+    for key, expected in expected_inputs.items():
+        if key not in stan_data:
+            raise ValueError(f"Saved Stan data is missing '{key}'.")
+        actual = np.asarray(stan_data[key])
+        if actual.shape != expected.shape or not np.array_equal(
+                actual, expected, equal_nan=True):
+            raise ValueError(
+                f"Saved Stan data '{key}' does not match the behavioral file "
+                f"in row order for group {group}."
+            )
+
+    trials.insert(0, 'stan_trial', np.arange(1, len(trials) + 1))
+    trials['participant'] = participant
+    trials['cond'] = cond
+    trials['medSess'] = medSess
+    return trials
+
 
 def config_plot_model(model_calss:str, model_name:str, group:str):
     # configuration for both hierachical and individual plotting
@@ -797,12 +865,12 @@ def initialStanActClr(readBehFile= PROJECT_NoNAN_BEH_ALL_FILE, group:str='PD',
 
     return initials
   
-def to_pickle(stan_fit, save_path):
+def to_pickle(result_dict, save_path):
     """Save pickle the fitted model's results with .pkl format.
     """
     try:
         with open(save_path, "wb") as f:   #Pickling
-            pickle.dump({"fit" : stan_fit}, f, protocol=pickle.HIGHEST_PROTOCOL)       
+            pickle.dump(result_dict, f, protocol=pickle.HIGHEST_PROTOCOL)       
             f.close()
             print('Saved results to ', save_path)
     except:

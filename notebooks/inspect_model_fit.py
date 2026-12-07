@@ -79,7 +79,7 @@ def _(data):
     # Extracting the RPES from the fit
     fit = data["fit"]
 
-    print(f"Size of RPE_action {fit["RPE_action"].shape}")
+    print(f"Size of RPE_action {fit['RPE_action'].shape}")
     return (fit,)
 
 
@@ -164,7 +164,6 @@ def _():
 
 @app.cell
 def _(
-    PROJECT_NoNAN_BEH_ALL_FILE,
     Path,
     check_against_fit,
     map_indv_params,
@@ -173,9 +172,9 @@ def _(
     pd,
     pickle,
     stan_participant_table,
-    stan_trial_table,
 ):
     # Combining into a single function
+    from utils.stan_index import MEDSESS_LABELS, _check_against_stan_input
 
     def convert_modelfit_to_glm(
         group: str,
@@ -186,17 +185,27 @@ def _(
         fit_path = results_dir / group / f"{model_name}_{group}.pkl"
 
         with open(fit_path, "rb") as f:
-            fit = pickle.load(f)["fit"]
+            results = pickle.load(f)
 
-        print(f"Size of RPE_action {fit["RPE_action"].shape}")
+        # Older pickles hold only the fit; they have to be refit to carry the trial map
+        trial_map = results.get("data_map", results.get("trial_map"))
+        if trial_map is None or "stan_data" not in results:
+            raise KeyError(f"{fit_path} has keys {list(results)}; expected 'fit', 'stan_data' "
+                           "and 'data_map'. Refit with indv_RL_model_medSess.py to save them.")
+        fit, stan_data = results["fit"], results["stan_data"]
 
-        # >> Rebuilding the index needed to map the flat array of trials to subjects and sessions <<"
-        # 1. Rebuild the index; this also stops if it differs from dataStanActClr()
-        trials = stan_trial_table(readBehFile=PROJECT_NoNAN_BEH_ALL_FILE, group=group,
-                                  table='tabel3', model=model_name)
+        print(f"Size of RPE_action {fit['RPE_action'].shape}")
+
+        # >> Use the trial map saved with the fit, instead of rebuilding it from the CSV <<
+        # Row n of the trial map is Stan trial n+1 (built and checked by data_map() at fit time)
+        trials = trial_map.copy()
+        trials["medSess_label"] = trials["medSess"].map(MEDSESS_LABELS[group])
         participants = stan_participant_table(trials)   # Stan participant index -> sub_ID
 
-        # 2. Verify against the fit; raises ValueError on any mismatch
+        # 1. Verify the trial map against the Stan input saved with it
+        _check_against_stan_input(trials, stan_data)
+
+        # 2. Verify against the fit itself; raises ValueError on any mismatch
         check_against_fit(fit, trials)
 
         # 3. labelled outputs
