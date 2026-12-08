@@ -31,6 +31,9 @@ OPACITY = {'HC': 1, 'PD-OFF':.5, 'PD-ON':.9}
 PROJECT_RAW_BEH_ALL_FILE = f"{PROJECT_BEH_ALL_DATA_DIR}/rawBehAll.csv"
 # NoNAN behavioral data (shared input; build_behavior_dataframe() would overwrite it)
 PROJECT_NoNAN_BEH_ALL_FILE = f"{PROJECT_BEH_ALL_DATA_DIR}/NoNanBehAll.csv"
+# raw and NoNAN behavioral data rebuilt by behavior/build_beh_csv.py (written here, not to the shared input)
+SCRATCH_RAW_BEH_ALL_FILE = f"{SCRATCH_BEH_ALL_DATA_DIR}/rawBehAll.csv"
+SCRATCH_NoNAN_BEH_ALL_FILE = f"{SCRATCH_BEH_ALL_DATA_DIR}/NoNanBehAll.csv"
 # clinical evalueion file
 PROJECT_CLIN_EVAL_FILE = f'{PROJECT_CLIN_EVAL_DIR}/clinical_eval.csv'
 # clinical evalueion file

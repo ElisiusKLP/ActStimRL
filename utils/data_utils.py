@@ -108,8 +108,10 @@ def build_behavior_dataframe(
                 
                 # Assign reversal points and phase labels
                 
-                data["reverse"] = ""
-                data["phase"] = ""
+                # object columns, as pandas 2 made them: pandas 3 makes "" a string
+                # column, which refuses the integer reversal points
+                data["reverse"] = pd.Series("", index=data.index, dtype=object)
+                data["phase"] = pd.Series("", index=data.index, dtype=object)
                 idx = 0
 
                 for run in runs:
