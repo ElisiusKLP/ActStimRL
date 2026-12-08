@@ -64,6 +64,13 @@ def build_behavior_dataframe(
                     data = pd.concat([data, df])
 
                 data["sub_ID"] = subName
+
+                # sub-088 ses-02achieva7t: the task log has session 2 instead of 1, which
+                # merged both of its sessions into session 2 (group label, indicator and the
+                # Stan session index all follow this column). Set it to 1 before they are derived.
+                if subName == "sub-088" and sess == "ses-02achieva7t":
+                    data["session"] = 1
+
                 data.loc[data["session"] == 1, "group"] = str(labelSes1)
                 data.loc[data["session"] == 2, "group"] = str(labelSes2)
 
