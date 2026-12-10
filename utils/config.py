@@ -13,7 +13,7 @@ PROJECT_HIER_MODEL_DIR = f'{PROJECT_BEH_ALL_DATA_DIR}/Hier-RL-Model'
 PROJECT_INDV_MODEL_DIR = f'{PROJECT_BEH_ALL_DATA_DIR}/Indv-RL-Model'
 
 ####################### outputs (everything this code writes goes under RESULTS_DIR)
-RESULTS_DIR = "/mnt/scratch/projects/7TPD/code/DAfMRI/RLModel_AVCVWeighting/ActStimRL/results"
+RESULTS_DIR = "/mnt/scratch/projects/7TPD/code/DAfMRI/RLModel_AVCVWeighting/ActStimRL_results/"
 FIGURES_DIR = f"{RESULTS_DIR}/figures"
 OUTPUT_CSV_DIR = f"{RESULTS_DIR}/TransformedData"
 SCRATCH_BEH_ALL_DATA_DIR = f"{RESULTS_DIR}/AllBehData"
